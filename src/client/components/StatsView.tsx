@@ -1,6 +1,7 @@
 import { getDifficultyConfig } from '../../shared/daily';
 import { DIFFICULTY_LEVELS } from '../../shared/types';
 import type { PlayerStats } from '../../shared/types';
+import { ClassifiedStamp } from './SignalVisuals';
 
 type StatsViewProps = {
   stats: PlayerStats;
@@ -14,18 +15,22 @@ export const StatsView = ({
   completedToday,
 }: StatsViewProps) => {
   const activeConfig = getDifficultyConfig(stats.difficultyLevel);
+  const currentTierIndex = DIFFICULTY_LEVELS.indexOf(stats.difficultyLevel);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#283338] bg-[#14191c] p-5">
+    <section className="animate-reveal space-y-5">
+      <div className="dossier-surface flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#2f453b] p-5 sm:p-6">
         <div>
-          <p className="font-terminal text-xs tracking-widest text-emerald-400 uppercase">
-            OPERATIVE DOSSIER
-          </p>
-          <h2 className="mt-1 text-2xl font-bold text-white">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="font-terminal text-[11px] tracking-[0.2em] text-emerald-400 uppercase">
+              OPERATIVE PERSONNEL DOSSIER
+            </p>
+            <ClassifiedStamp label={stats.difficultyLevel} tone="signal" />
+          </div>
+          <h2 className="font-editorial mt-2 text-2xl font-bold text-white sm:text-3xl">
             u/{stats.username}
           </h2>
-          <p className="mt-1 text-xs text-[#9fb0b7]">
+          <p className="mt-1 text-xs leading-relaxed text-[#b9c5bf] sm:text-sm">
             {activeConfig.clearanceLabel} — {activeConfig.description}
           </p>
         </div>
@@ -33,97 +38,106 @@ export const StatsView = ({
         <button
           type="button"
           onClick={onReturnToCase}
-          className="font-terminal cursor-pointer rounded border border-emerald-500/60 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 uppercase transition hover:bg-emerald-500/25"
+          className="phosphor-glow font-terminal cursor-pointer rounded border border-emerald-400/70 bg-emerald-500/20 px-4 py-2.5 text-xs font-bold tracking-wider text-emerald-200 uppercase transition hover:bg-emerald-500/30"
         >
-          {completedToday ? 'View Today’s Debrief' : 'Return to Active Case'}
+          {completedToday ? 'View Today’s Debrief' : 'Return to Case'}
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
+        <div className="dossier-surface rounded-lg border border-[#242f34] p-4">
+          <p className="font-terminal text-[10px] tracking-[0.16em] text-[#7d8b85] uppercase">
             CURRENT STREAK
           </p>
-          <p className="font-terminal mt-1 text-2xl font-bold text-emerald-400">
+          <p className="font-terminal mt-1.5 text-2xl font-bold text-emerald-400">
             {stats.currentStreak}
-            <span className="ml-1 text-xs text-[#8b9aa1]">DAYS</span>
+            <span className="ml-1.5 text-xs text-[#7d8b85]">DAYS</span>
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
+        <div className="dossier-surface rounded-lg border border-[#242f34] p-4">
+          <p className="font-terminal text-[10px] tracking-[0.16em] text-[#7d8b85] uppercase">
             LONGEST STREAK
           </p>
-          <p className="font-terminal mt-1 text-2xl font-bold text-white">
+          <p className="font-terminal mt-1.5 text-2xl font-bold text-white">
             {stats.longestStreak}
-            <span className="ml-1 text-xs text-[#8b9aa1]">DAYS</span>
+            <span className="ml-1.5 text-xs text-[#7d8b85]">DAYS</span>
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
-            ACCURACY
+        <div className="dossier-surface rounded-lg border border-[#242f34] p-4">
+          <p className="font-terminal text-[10px] tracking-[0.16em] text-[#7d8b85] uppercase">
+            DEDUCTION ACCURACY
           </p>
-          <p className="font-terminal mt-1 text-2xl font-bold text-white">
+          <p className="font-terminal mt-1.5 text-2xl font-bold text-white">
             {stats.accuracy}%
           </p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#07090a]">
+            <div
+              style={{ width: `${stats.accuracy}%` }}
+              className="h-full rounded-full bg-emerald-400"
+            />
+          </div>
         </div>
 
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
+        <div className="dossier-surface rounded-lg border border-[#242f34] p-4">
+          <p className="font-terminal text-[10px] tracking-[0.16em] text-[#7d8b85] uppercase">
             CASES SOLVED
           </p>
-          <p className="font-terminal mt-1 text-2xl font-bold text-white">
+          <p className="font-terminal mt-1.5 text-2xl font-bold text-white">
             {stats.totalCasesSolved}
-            <span className="ml-1 text-xs text-[#8b9aa1]">
+            <span className="ml-1 text-xs text-[#7d8b85]">
               / {stats.totalCasesAttempted}
             </span>
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
+        <div className="dossier-surface rounded-lg border border-[#242f34] p-4">
+          <p className="font-terminal text-[10px] tracking-[0.16em] text-[#7d8b85] uppercase">
             TOTAL POINTS
           </p>
-          <p className="font-terminal mt-1 text-2xl font-bold text-amber-400">
+          <p className="font-terminal mt-1.5 text-2xl font-bold text-amber-400">
             {stats.totalPoints}
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
-            HINTS USED
+        <div className="dossier-surface rounded-lg border border-[#242f34] p-4">
+          <p className="font-terminal text-[10px] tracking-[0.16em] text-[#7d8b85] uppercase">
+            HINTS DECRYPTED
           </p>
-          <p className="font-terminal mt-1 text-2xl font-bold text-white">
+          <p className="font-terminal mt-1.5 text-2xl font-bold text-white">
             {stats.totalHintsUsed}
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#283338] bg-[#14191c] p-5">
+      <div className="dossier-surface rounded-lg border border-[#242f34] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-terminal text-xs font-semibold tracking-wider text-emerald-400 uppercase">
+          <h3 className="font-terminal text-xs font-bold tracking-[0.18em] text-emerald-400 uppercase">
             ADAPTIVE DIFFICULTY LADDER
           </h3>
-          <span className="font-terminal text-[11px] text-[#8b9aa1]">
-            Updates automatically for future daily cases
+          <span className="font-terminal text-[11px] text-[#7d8b85]">
+            Calibrates future daily transmissions
           </span>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {DIFFICULTY_LEVELS.map((tier, index) => {
             const active = tier === stats.difficultyLevel;
+            const unlocked = index <= currentTierIndex;
             return (
               <div
                 key={tier}
-                className={`rounded border px-2 py-2.5 text-center ${
+                className={`rounded border px-2.5 py-3 text-center transition ${
                   active
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                    : 'border-[#283338] bg-[#0d1012] text-[#8b9aa1]'
+                    ? 'phosphor-glow border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                    : unlocked
+                      ? 'border-[#2f453b] bg-[#111619] text-[#b9c5bf]'
+                      : 'border-[#242f34] bg-[#07090a] text-[#5b6963]'
                 }`}
               >
-                <p className="font-terminal text-[10px]">TIER {index + 1}</p>
-                <p className="font-terminal mt-0.5 text-[11px] font-bold uppercase sm:text-xs">
+                <p className="font-terminal text-[10px]">TIER 0{index + 1}</p>
+                <p className="font-terminal mt-0.5 text-xs font-bold uppercase">
                   {tier}
                 </p>
               </div>
@@ -132,45 +146,42 @@ export const StatsView = ({
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#283338] bg-[#14191c] p-5">
-        <h3 className="font-terminal text-xs font-semibold tracking-wider text-[#8b9aa1] uppercase">
-          RECENT TRANSMISSION LOG
+      <div className="dossier-surface rounded-lg border border-[#242f34] p-5">
+        <h3 className="font-terminal text-xs font-bold tracking-[0.18em] text-[#7d8b85] uppercase">
+          RECENT TRANSMISSION ARCHIVE
         </h3>
 
         {stats.recentHistory.length === 0 ? (
-          <p className="mt-3 text-sm text-[#8b9aa1]">
-            No completed transmissions recorded yet. Solve today’s case to
-            establish your operational record.
+          <p className="mt-3 text-sm text-[#7d8b85]">
+            No completed transmissions recorded yet. Complete today’s case to
+            initialize your operational record.
           </p>
         ) : (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 space-y-2.5">
             {stats.recentHistory.map((entry) => (
               <div
                 key={`${entry.dateUtc}-${entry.caseId}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#283338] bg-[#0d1012] px-3.5 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#242f34] bg-[#07090a]/90 px-4 py-3"
               >
-                <div>
-                  <p className="text-sm font-medium text-white">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-white">
                     {entry.caseTitle}
                   </p>
-                  <p className="font-terminal text-[11px] text-[#8b9aa1]">
+                  <p className="font-terminal mt-0.5 text-[11px] text-[#7d8b85]">
                     {entry.dateUtc} UTC • {entry.difficulty} • Hints:{' '}
-                    {entry.hintsUsed}
+                    {entry.hintsUsed} • Contradiction:{' '}
+                    {entry.contradictionSolved ? 'Yes' : 'No'}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span
-                    className={`font-terminal rounded border px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                      entry.solved
-                        ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
-                        : 'border-red-500/50 bg-red-500/10 text-red-300'
-                    }`}
-                  >
-                    {entry.solved ? 'SOLVED' : 'MISSED'}
-                  </span>
+                  <ClassifiedStamp
+                    label={entry.solved ? 'SOLVED' : 'MISSED'}
+                    tone={entry.solved ? 'signal' : 'crimson'}
+                  />
                   <span className="font-terminal text-sm font-bold text-white">
-                    {entry.score} pts
+                    {entry.score}
+                    <span className="text-[11px] text-[#7d8b85]">/100</span>
                   </span>
                 </div>
               </div>
@@ -178,6 +189,6 @@ export const StatsView = ({
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };

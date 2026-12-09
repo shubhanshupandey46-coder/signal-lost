@@ -1,5 +1,6 @@
 import type { DifficultyLevel } from '../../shared/types';
 import type { GameScreen } from '../hooks/useSignalLost';
+import { SignalWaveform } from './SignalVisuals';
 
 type TopNavProps = {
   screen: GameScreen;
@@ -13,19 +14,25 @@ type TopNavProps = {
 
 type NavStep = {
   id: GameScreen;
+  code: string;
   label: string;
   requiresCompletion?: boolean;
   hideAfterCompletion?: boolean;
 };
 
 const NAV_STEPS: readonly NavStep[] = [
-  { id: 'intro', label: 'Intro' },
-  { id: 'briefing', label: 'Briefing' },
-  { id: 'investigation', label: 'Dossier' },
-  { id: 'contradiction', label: 'Cross-Check', hideAfterCompletion: true },
-  { id: 'submit', label: 'Submit', hideAfterCompletion: true },
-  { id: 'results', label: 'Debrief', requiresCompletion: true },
-  { id: 'stats', label: 'Stats' },
+  { id: 'intro', code: '01', label: 'Signal' },
+  { id: 'briefing', code: '02', label: 'Briefing' },
+  { id: 'investigation', code: '03', label: 'Dossier' },
+  {
+    id: 'contradiction',
+    code: '04',
+    label: 'Cross-Check',
+    hideAfterCompletion: true,
+  },
+  { id: 'submit', code: '05', label: 'Verdict', hideAfterCompletion: true },
+  { id: 'results', code: '06', label: 'Debrief', requiresCompletion: true },
+  { id: 'stats', code: 'ID', label: 'Operative' },
 ];
 
 export const TopNav = ({
@@ -48,28 +55,26 @@ export const TopNav = ({
   });
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[#283338] bg-[#0d1012]/95 backdrop-blur">
-      <div className="mx-auto max-w-4xl px-3 py-2.5 sm:px-5">
+    <header className="sticky top-0 z-30 border-b border-[#242f34] bg-[#07090a]/95 backdrop-blur-md">
+      <div className="mx-auto max-w-5xl px-3 py-2.5 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${
-                completed ? 'bg-emerald-400' : 'animate-pulse bg-amber-400'
-              }`}
-            />
-            <span className="font-terminal text-xs font-bold tracking-widest text-emerald-400 uppercase sm:text-sm">
-              SIGNAL LOST
-            </span>
-            <span className="font-terminal hidden text-xs text-[#8b9aa1] sm:inline">
-              / {caseNumber} • {dateUtc} UTC
-            </span>
+          <div className="flex items-center gap-3">
+            <SignalWaveform tone={completed ? 'signal' : 'amber'} bars={6} />
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="font-terminal text-xs font-bold tracking-[0.22em] text-emerald-400 uppercase sm:text-sm">
+                SIGNAL LOST
+              </span>
+              <span className="font-terminal hidden text-[11px] text-[#7d8b85] sm:inline">
+                {caseNumber} • {dateUtc} UTC
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-terminal rounded border border-[#283338] bg-[#14191c] px-2 py-0.5 text-[11px] text-[#9fb0b7]">
+            <span className="font-terminal rounded border border-[#242f34] bg-[#111619] px-2 py-0.5 text-[11px] text-[#b9c5bf]">
               u/{username}
             </span>
-            <span className="font-terminal rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 uppercase">
+            <span className="font-terminal rounded border border-[#2f453b] bg-[#1c2b25]/60 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 uppercase">
               {difficultyLevel}
             </span>
           </div>
@@ -86,13 +91,20 @@ export const TopNav = ({
                 key={step.id}
                 type="button"
                 onClick={() => onNavigate(step.id)}
-                className={`font-terminal shrink-0 cursor-pointer rounded border px-2.5 py-1 text-[11px] tracking-wide uppercase transition ${
+                className={`font-terminal flex shrink-0 cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] tracking-wider uppercase transition ${
                   isActive
-                    ? 'border-emerald-400/70 bg-emerald-500/20 font-semibold text-emerald-300'
-                    : 'border-[#283338] bg-[#14191c] text-[#8b9aa1] hover:border-[#3c4c53] hover:text-white'
+                    ? 'border-emerald-400/70 bg-emerald-500/15 font-semibold text-emerald-200'
+                    : 'border-[#242f34] bg-[#111619] text-[#7d8b85] hover:border-[#374a44] hover:text-[#ecefe9]'
                 }`}
               >
-                {step.label}
+                <span
+                  className={`text-[9px] ${
+                    isActive ? 'text-emerald-400' : 'text-[#5b6963]'
+                  }`}
+                >
+                  {step.code}
+                </span>
+                <span>{step.label}</span>
               </button>
             );
           })}

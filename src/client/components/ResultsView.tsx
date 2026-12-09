@@ -6,6 +6,7 @@ import type {
   PlayerStats,
   PublicDailyCase,
 } from '../../shared/types';
+import { ClassifiedStamp, SignalWaveform } from './SignalVisuals';
 
 type ResultsViewProps = {
   dailyCase: PublicDailyCase;
@@ -14,6 +15,7 @@ type ResultsViewProps = {
   stats: PlayerStats;
   initialNextResetMs: number;
   onViewStats: () => void;
+  onReviewDossier: () => void;
 };
 
 const formatCountdown = (ms: number): string => {
@@ -27,6 +29,19 @@ const formatCountdown = (ms: number): string => {
   return `${hours}:${minutes}:${seconds}`;
 };
 
+const formatClosedUtc = (iso: string | null): string | null => {
+  if (!iso) {
+    return null;
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  const hh = String(date.getUTCHours()).padStart(2, '0');
+  const mm = String(date.getUTCMinutes()).padStart(2, '0');
+  return `${hh}:${mm} UTC`;
+};
+
 export const ResultsView = ({
   dailyCase,
   progress,
@@ -34,6 +49,7 @@ export const ResultsView = ({
   stats,
   initialNextResetMs,
   onViewStats,
+  onReviewDossier,
 }: ResultsViewProps) => {
   const [elapsedMs, setElapsedMs] = useState(0);
 
@@ -65,11 +81,12 @@ export const ResultsView = ({
 
   const rankChanged =
     resolution.previousDifficulty !== resolution.newDifficulty;
+  const closedTimeLabel = formatClosedUtc(progress.completedAt);
 
   const handleCopyDebrief = async () => {
     const shareLines = [
       `SIGNAL LOST — ${dailyCase.caseNumber} (${dailyCase.dateUtc} UTC)`,
-      `Status: ${isCorrect ? 'SIGNAL RESTORED' : 'SIGNAL CORRUPTED'} | Score: ${breakdown.total}/100`,
+      `Outcome: ${isCorrect ? 'SIGNAL RESTORED' : 'SIGNAL CORRUPTED'} | Score: ${breakdown.total}/100`,
       `Contradiction: ${progress.contradictionSolved ? 'Exposed' : 'Missed'} | Hints: ${progress.hintsUsed}`,
       `Streak: ${stats.currentStreak}d | Clearance: ${stats.difficultyLevel}`,
     ];
@@ -81,87 +98,105 @@ export const ResultsView = ({
     }
   };
 
+  const scoreItems: readonly { label: string; earned: number; max: number }[] =
+    [
+      { label: 'Final Deduction', earned: breakdown.deduction, max: 50 },
+      { label: 'Evidence Review', earned: breakdown.evidence, max: 25 },
+      { label: 'Contradiction', earned: breakdown.contradiction, max: 15 },
+      { label: 'Hint-Free Bonus', earned: breakdown.hintFree, max: 10 },
+    ];
+
   return (
-    <div className="space-y-5">
+    <section className="animate-reveal space-y-5">
       <div
-        className={`rounded-lg border p-5 ${
+        className={`dossier-surface rounded-lg border p-5 sm:p-6 ${
           isCorrect
-            ? 'border-emerald-500/60 bg-emerald-500/10'
-            : 'border-red-500/60 bg-red-500/10'
+            ? 'phosphor-glow border-emerald-400/60'
+            : 'border-red-500/55'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p
-              className={`font-terminal text-xs font-semibold tracking-widest uppercase ${
-                isCorrect ? 'text-emerald-400' : 'text-red-400'
-              }`}
-            >
-              {isCorrect ? '● SIGNAL RESTORED' : '▲ SIGNAL CORRUPTED'}
-            </p>
-            <h2 className="mt-1 text-2xl font-bold text-white">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#242f34] pb-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <SignalWaveform
+                tone={isCorrect ? 'signal' : 'crimson'}
+                bars={9}
+              />
+              <ClassifiedStamp
+                label={isCorrect ? 'SIGNAL RESTORED' : 'SIGNAL CORRUPTED'}
+                tone={isCorrect ? 'signal' : 'crimson'}
+              />
+            </div>
+
+            <h2 className="font-editorial text-2xl font-bold text-white sm:text-3xl">
               {dailyCase.caseNumber}: {dailyCase.title}
             </h2>
+            <p className="font-terminal text-[11px] text-[#7d8b85]">
+              {dailyCase.dateUtc} UTC
+              {closedTimeLabel ? ` • CLOSED AT ${closedTimeLabel}` : ''} •
+              STREAK: {stats.currentStreak} DAY
+              {stats.currentStreak === 1 ? '' : 'S'}
+            </p>
           </div>
 
-          <div className="rounded border border-[#283338] bg-[#0d1012] px-4 py-2 text-right">
-            <p className="font-terminal text-[10px] tracking-wider text-[#8b9aa1] uppercase">
-              TOTAL SCORE
+          <div className="rounded-lg border border-[#242f34] bg-[#07090a] px-4 py-3 text-right">
+            <p className="font-terminal text-[10px] tracking-[0.18em] text-[#7d8b85] uppercase">
+              CASE SCORE
             </p>
-            <p className="font-terminal text-2xl font-bold text-white">
+            <p
+              className={`font-terminal mt-0.5 text-3xl font-bold ${
+                isCorrect ? 'text-emerald-300' : 'text-red-300'
+              }`}
+            >
               {breakdown.total}
-              <span className="text-sm text-[#8b9aa1]">/100</span>
+              <span className="text-sm text-[#7d8b85]">/100</span>
             </p>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded border border-[#283338] bg-[#0d1012]/90 p-3">
-            <p className="font-terminal text-[10px] text-[#8b9aa1] uppercase">
-              Final Deduction
-            </p>
-            <p className="font-terminal mt-1 text-base font-bold text-white">
-              +{breakdown.deduction}
-              <span className="text-xs text-[#8b9aa1]"> / 50</span>
-            </p>
-          </div>
-          <div className="rounded border border-[#283338] bg-[#0d1012]/90 p-3">
-            <p className="font-terminal text-[10px] text-[#8b9aa1] uppercase">
-              Evidence Review
-            </p>
-            <p className="font-terminal mt-1 text-base font-bold text-white">
-              +{breakdown.evidence}
-              <span className="text-xs text-[#8b9aa1]"> / 25</span>
-            </p>
-          </div>
-          <div className="rounded border border-[#283338] bg-[#0d1012]/90 p-3">
-            <p className="font-terminal text-[10px] text-[#8b9aa1] uppercase">
-              Contradiction
-            </p>
-            <p className="font-terminal mt-1 text-base font-bold text-white">
-              +{breakdown.contradiction}
-              <span className="text-xs text-[#8b9aa1]"> / 15</span>
-            </p>
-          </div>
-          <div className="rounded border border-[#283338] bg-[#0d1012]/90 p-3">
-            <p className="font-terminal text-[10px] text-[#8b9aa1] uppercase">
-              Hint-Free Bonus
-            </p>
-            <p className="font-terminal mt-1 text-base font-bold text-white">
-              +{breakdown.hintFree}
-              <span className="text-xs text-[#8b9aa1]"> / 10</span>
-            </p>
-          </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {scoreItems.map((metric) => {
+            const pct = Math.round((metric.earned / metric.max) * 100);
+            return (
+              <div
+                key={metric.label}
+                className="rounded border border-[#242f34] bg-[#07090a]/90 p-3"
+              >
+                <p className="font-terminal text-[10px] tracking-wider text-[#7d8b85] uppercase">
+                  {metric.label}
+                </p>
+                <p className="font-terminal mt-1 text-base font-bold text-white">
+                  +{metric.earned}
+                  <span className="text-xs text-[#7d8b85]">
+                    {' '}
+                    / {metric.max}
+                  </span>
+                </p>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#171d21]">
+                  <div
+                    style={{ width: `${pct}%` }}
+                    className={`h-full rounded-full ${
+                      metric.earned > 0 ? 'bg-emerald-400' : 'bg-[#2a353b]'
+                    }`}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-[#283338] bg-[#14191c] p-4">
-          <p className="font-terminal text-[11px] tracking-wider text-[#8b9aa1] uppercase">
-            YOUR SUBMISSION
+        <div
+          className={`dossier-surface rounded-lg border p-4 ${
+            isCorrect ? 'border-emerald-500/40' : 'border-red-500/45'
+          }`}
+        >
+          <p className="font-terminal text-[10px] tracking-[0.18em] text-[#7d8b85] uppercase">
+            YOUR FILED VERDICT
           </p>
           <p
-            className={`mt-1.5 text-sm font-semibold ${
+            className={`mt-1.5 text-sm font-semibold sm:text-base ${
               isCorrect ? 'text-emerald-300' : 'text-red-300'
             }`}
           >
@@ -171,11 +206,11 @@ export const ResultsView = ({
           </p>
         </div>
 
-        <div className="rounded-lg border border-emerald-500/40 bg-[#14191c] p-4">
-          <p className="font-terminal text-[11px] tracking-wider text-emerald-400 uppercase">
+        <div className="dossier-surface rounded-lg border border-emerald-500/45 p-4">
+          <p className="font-terminal text-[10px] tracking-[0.18em] text-emerald-400 uppercase">
             VERIFIED CONCLUSION
           </p>
-          <p className="mt-1.5 text-sm font-semibold text-white">
+          <p className="mt-1.5 text-sm font-semibold text-white sm:text-base">
             {correctOption
               ? `[${correctOption.id}] ${correctOption.label}`
               : resolution.correctOptionId}
@@ -183,43 +218,42 @@ export const ResultsView = ({
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#283338] bg-[#14191c] p-5 space-y-4">
-        <div>
-          <p className="font-terminal text-xs tracking-wider text-amber-400 uppercase">
-            KEY CONTRADICTION: {resolution.contradictionPair[0]} ↔{' '}
+      <div className="dossier-surface space-y-4 rounded-lg border border-[#242f34] p-5 sm:p-6">
+        <div className="rounded border-l-2 border-amber-400 bg-[#07090a]/85 p-4">
+          <p className="font-terminal text-[11px] font-bold tracking-[0.18em] text-amber-400 uppercase">
+            EXPOSED CONTRADICTION // {resolution.contradictionPair[0]} ↔{' '}
             {resolution.contradictionPair[1]}
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#d2dde2]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#ecefe9]">
             {resolution.contradictionExplanation}
           </p>
         </div>
 
-        <div className="border-t border-[#283338] pt-4">
-          <p className="font-terminal text-xs tracking-wider text-emerald-400 uppercase">
-            FULL ANALYTICAL DEBRIEF
+        <div className="rounded border-l-2 border-emerald-400 bg-[#07090a]/85 p-4">
+          <p className="font-terminal text-[11px] font-bold tracking-[0.18em] text-emerald-400 uppercase">
+            DECLASSIFIED ANALYTICAL DEBRIEF
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#d2dde2]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#ecefe9]">
             {resolution.explanation}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#283338] bg-[#14191c] p-4">
+      <div className="dossier-surface flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#2f453b] p-4 sm:p-5">
         <div>
-          <p className="font-terminal text-[11px] tracking-wider text-[#8b9aa1] uppercase">
-            ADAPTIVE CLEARANCE STATUS
+          <p className="font-terminal text-[10px] tracking-[0.18em] text-[#7d8b85] uppercase">
+            ADAPTIVE CLEARANCE EVALUATION
           </p>
-          <p className="font-terminal mt-1 text-sm font-semibold text-white">
+          <p className="font-terminal mt-1 text-sm font-bold text-white">
             {rankChanged
               ? `${resolution.previousDifficulty} → ${resolution.newDifficulty}`
-              : `Maintained: ${resolution.newDifficulty}`}
+              : `Rank Maintained: ${resolution.newDifficulty}`}
           </p>
-          <p className="mt-0.5 text-xs text-[#8b9aa1]">
-            Applies to tomorrow’s daily transmission. Next case unlocks in{' '}
-            <span className="font-terminal text-emerald-300">
+          <p className="mt-1 text-xs text-[#b9c5bf]">
+            Next daily transmission unlocks in{' '}
+            <span className="font-terminal font-semibold text-emerald-300">
               {formatCountdown(remainingMs)} UTC
             </span>
-            .
           </p>
         </div>
 
@@ -227,19 +261,26 @@ export const ResultsView = ({
           <button
             type="button"
             onClick={() => void handleCopyDebrief()}
-            className="font-terminal cursor-pointer rounded border border-emerald-500/60 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 uppercase transition hover:bg-emerald-500/25"
+            className="phosphor-glow font-terminal cursor-pointer rounded border border-emerald-400/70 bg-emerald-500/20 px-4 py-2.5 text-xs font-bold tracking-wider text-emerald-200 uppercase transition hover:bg-emerald-500/30"
           >
             Copy Debrief
           </button>
           <button
             type="button"
-            onClick={onViewStats}
-            className="font-terminal cursor-pointer rounded border border-[#324047] bg-[#0d1012] px-3.5 py-2 text-xs font-semibold text-white uppercase transition hover:border-[#4b5d66]"
+            onClick={onReviewDossier}
+            className="font-terminal cursor-pointer rounded border border-[#242f34] bg-[#07090a] px-3.5 py-2.5 text-xs font-semibold text-[#b9c5bf] uppercase hover:border-[#374a44] hover:text-white"
           >
-            Operative Stats →
+            Review Files
+          </button>
+          <button
+            type="button"
+            onClick={onViewStats}
+            className="font-terminal cursor-pointer rounded border border-[#2f453b] bg-[#111619] px-3.5 py-2.5 text-xs font-semibold text-white uppercase hover:border-[#4b6b5d]"
+          >
+            Operative Record →
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

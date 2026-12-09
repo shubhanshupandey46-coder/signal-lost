@@ -1,37 +1,52 @@
 @import 'tailwindcss';
 
 :root {
-  --bg-charcoal: #0d1012;
-  --bg-panel: #14191c;
-  --bg-elevated: #1b2226;
-  --border-subtle: #283338;
-  --text-primary: #e6edf0;
-  --text-muted: #8b9aa1;
-  --accent-signal: #34d399;
-  --accent-signal-dim: rgba(52, 211, 153, 0.14);
+  --bg-obsidian: #07090a;
+  --bg-charcoal: #0b0e10;
+  --bg-panel: #111619;
+  --bg-elevated: #171d21;
+  --border-subtle: #242f34;
+  --border-olive: #2f453b;
+  --text-primary: #ecefe9;
+  --text-secondary: #b9c5bf;
+  --text-muted: #7d8b85;
+  --accent-phosphor: #34d399;
+  --accent-military: #4b6b5d;
   --accent-amber: #f59e0b;
-  --accent-red: #ef4444;
+  --accent-crimson: #ef4444;
 }
 
 html,
 body {
-  background-color: var(--bg-charcoal);
+  background-color: var(--bg-obsidian);
   color: var(--text-primary);
   font-family:
-    'Inter',
-    ui-sans-serif,
     system-ui,
     -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family:
+    'Iowan Old Style',
+    'Palatino Linotype',
+    Georgia,
+    Cambria,
+    'Times New Roman',
+    serif;
 }
 
 .font-terminal {
   font-family:
-    'JetBrains Mono',
-    'Fira Code',
     ui-monospace,
-    SFMono-Regular,
+    'Cascadia Mono',
+    'SFMono-Regular',
     Menlo,
     Monaco,
     Consolas,
@@ -39,11 +54,30 @@ body {
 }
 
 .intel-grid-bg {
-  background-color: #0d1012;
+  background-color: #07090a;
   background-image:
+    radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+      rgba(34, 72, 56, 0.18),
+      transparent 70%
+    ),
     linear-gradient(rgba(52, 211, 153, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(52, 211, 153, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size:
+    100% 100%,
+    32px 32px,
+    32px 32px;
+}
+
+.dossier-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 26, 29, 0.96) 0%,
+    rgba(13, 17, 19, 0.98) 100%
+  );
+  box-shadow:
+    0 18px 40px -24px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .scanline-overlay {
@@ -51,7 +85,90 @@ body {
     to bottom,
     transparent 0px,
     transparent 3px,
-    rgba(0, 0, 0, 0.16) 4px
+    rgba(0, 0, 0, 0.18) 4px
   );
   pointer-events: none;
+}
+
+.phosphor-glow {
+  box-shadow:
+    0 0 24px -8px rgba(52, 211, 153, 0.45),
+    inset 0 1px 0 rgba(52, 211, 153, 0.18);
+}
+
+.amber-glow {
+  box-shadow:
+    0 0 22px -10px rgba(245, 158, 11, 0.45),
+    inset 0 1px 0 rgba(245, 158, 11, 0.18);
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes wavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes stampReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.14) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+}
+
+.animate-reveal {
+  animation: revealUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 4.5s ease-in-out infinite;
+}
+
+.animate-stamp {
+  animation: stampReveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wave-bar {
+  transform-origin: bottom;
+  animation: wavePulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal,
+  .animate-scan-sweep,
+  .animate-stamp,
+  .wave-bar,
+  .animate-pulse {
+    animation: none !important;
+    transition: none !important;
+  }
 }
